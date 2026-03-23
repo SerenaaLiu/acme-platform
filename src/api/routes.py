@@ -105,15 +105,5 @@ if ENABLE_API_V2_ROUTES:
         pass
 
 
-# Unused route — endpoint removed from product but handler never deleted
-@app.route("/api/v1/legacy/export", methods=["GET"])
-def legacy_export():
-    """
-    Legacy data export endpoint. Removed from product in 2023.
-    Frontend no longer calls this but handler still exists.
-    """
-    return jsonify({"error": "deprecated"}), 410
-
-
 if __name__ == "__main__":
     app.run(debug=True)
