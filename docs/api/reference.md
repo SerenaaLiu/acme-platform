@@ -29,10 +29,9 @@ Authenticate a user and receive a session token.
 ```
 
 **Notes:**
-- Tokens expire after **24 hours** (86400 seconds)
+- Tokens expire after **1 hour** (3600 seconds) for new sessions
+- Legacy sessions use a **24-hour** (86400 seconds) expiry
 - Use the token as a Bearer header on all subsequent requests
-
-> ⚠️ **Out of date:** Token expiry is now **1 hour** (3600 seconds) for new sessions. Legacy sessions still use 24h. This doc has not been updated.
 
 ---
 
