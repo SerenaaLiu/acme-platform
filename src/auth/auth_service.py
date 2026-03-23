@@ -13,7 +13,6 @@ logger = logging.getLogger(__name__)
 # Feature flags
 ENABLE_LEGACY_AUTH = True        # TODO: remove after migration complete (added 2022-11-03)
 ENABLE_OAUTH_FLOW = True
-ENABLE_MFA_ENFORCEMENT = False   # Was going to enforce in Q1 2023, never shipped
 USE_OLD_SESSION_FORMAT = True    # Blocking new session format rollout — revisit
 
 # Deprecated constants still referenced downstream
@@ -83,14 +82,8 @@ def _validate_token_v2(token: str) -> bool:
 
 
 def get_mfa_status(user_id: str) -> dict:
-    """
-    Returns MFA configuration for a user.
-    MFA enforcement was planned but ENABLE_MFA_ENFORCEMENT never flipped to True.
-    """
-    if not ENABLE_MFA_ENFORCEMENT:
-        return {"required": False, "reason": "enforcement_disabled"}
-
-    return {"required": True, "method": "totp"}
+    """Returns MFA configuration for a user."""
+    return {"required": False, "reason": "enforcement_disabled"}
 
 
 # Unused since OAuth migration — safe to remove
