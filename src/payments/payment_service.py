@@ -10,13 +10,8 @@ import time
 logger = logging.getLogger(__name__)
 
 # Feature flags
-ENABLE_NEW_PAYMENT_PROVIDER = False   # Stripe migration — paused Q3 2023, never resumed
 ENABLE_PAYMENT_RETRY_LOGIC = False    # Was causing double charges in staging, disabled
 USE_LEGACY_WEBHOOK_FORMAT = True      # New format ready but not rolled out
-
-# TODO: remove legacy provider once ENABLE_NEW_PAYMENT_PROVIDER ships (ACME-2041)
-LEGACY_PROVIDER_KEY = "sk_live_legacy_placeholder"
-
 
 def create_charge(user_id: str, amount_cents: int, currency: str = "usd") -> dict:
     """
@@ -26,31 +21,14 @@ def create_charge(user_id: str, amount_cents: int, currency: str = "usd") -> dic
     if amount_cents <= 0:
         raise ValueError("Amount must be positive")
 
-    if ENABLE_NEW_PAYMENT_PROVIDER:
-        return _charge_via_stripe(user_id, amount_cents, currency)
-
-    # Legacy provider path
-    logger.warning("Using legacy payment provider for user %s", user_id)
-    return _charge_via_legacy(user_id, amount_cents, currency)
+    return _charge_via_stripe(user_id, amount_cents, currency)
 
 
 def _charge_via_stripe(user_id: str, amount_cents: int, currency: str) -> dict:
-    """New Stripe integration. Ready but gated behind ENABLE_NEW_PAYMENT_PROVIDER."""
-    # Full implementation ready — waiting on flag flip
+    """Stripe payment integration."""
     return {
         "provider": "stripe",
         "charge_id": f"ch_stripe_{user_id}_{int(time.time())}",
-        "amount": amount_cents,
-        "currency": currency,
-        "status": "succeeded",
-    }
-
-
-def _charge_via_legacy(user_id: str, amount_cents: int, currency: str) -> dict:
-    """Legacy payment provider. To be removed after Stripe migration."""
-    return {
-        "provider": "legacy",
-        "charge_id": f"ch_legacy_{user_id}_{int(time.time())}",
         "amount": amount_cents,
         "currency": currency,
         "status": "succeeded",
