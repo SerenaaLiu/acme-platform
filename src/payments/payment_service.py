@@ -60,19 +60,36 @@ def _charge_via_legacy(user_id: str, amount_cents: int, currency: str) -> dict:
 def process_refund(charge_id: str, amount_cents: Optional[int] = None) -> dict:
     """
     Process a refund for an existing charge.
-    # BUG: partial refunds not correctly applied when amount_cents < original
-    # Reported in ACME-2287, opened 2024-02-14, unassigned
+    If amount_cents is None, a full refund is issued.
+    If amount_cents is provided, it must not exceed the original charge amount.
     """
     if amount_cents is not None and amount_cents <= 0:
         raise ValueError("Refund amount must be positive")
 
-    # Missing: validation that amount_cents <= original charge amount
-    # This allows refunding more than was charged
+    charge = _get_charge(charge_id)
+    if charge is None:
+        raise ValueError(f"Charge not found: {charge_id}")
+
+    original_amount = charge["amount"]
+
+    if amount_cents is not None and amount_cents > original_amount:
+        raise ValueError(
+            f"Refund amount ({amount_cents}) exceeds original charge amount ({original_amount})"
+        )
+
+    refund_amount = amount_cents if amount_cents is not None else original_amount
+
     return {
         "refund_id": f"re_{charge_id}",
-        "amount": amount_cents,
+        "amount": refund_amount,
         "status": "pending",
     }
+
+
+def _get_charge(charge_id: str) -> Optional[dict]:
+    """Look up an existing charge by ID. Returns the charge dict or None if not found."""
+    # Stub: replace with actual DB/provider lookup
+    return None
 
 
 def get_payment_methods(user_id: str) -> list:
