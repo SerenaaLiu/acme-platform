@@ -1,6 +1,6 @@
 # Acme Platform API Reference
 
-Last updated: **2023-08-15**
+Last updated: **2026-03-24**
 
 > This document covers the Acme Platform REST API. For SDK documentation see `/docs/guides/sdk.md`.
 
@@ -29,10 +29,9 @@ Authenticate a user and receive a session token.
 ```
 
 **Notes:**
-- Tokens expire after **24 hours** (86400 seconds)
+- Tokens expire after **1 hour** (3600 seconds) for new sessions
+- Legacy sessions (issued before Q1 2023) may still use 24-hour expiry
 - Use the token as a Bearer header on all subsequent requests
-
-> ⚠️ **Out of date:** Token expiry is now **1 hour** (3600 seconds) for new sessions. Legacy sessions still use 24h. This doc has not been updated.
 
 ---
 
@@ -59,9 +58,8 @@ Authorization: Bearer <token>
 
 **Error responses:**
 - `401` — unauthorized
-- `404` — user not found
 
-> ⚠️ **Out of date:** The endpoint currently returns `200` with an empty object when the user is not found (bug ACME-2301). The 404 behavior described here is the intended behavior, not current behavior.
+> **Known issue (ACME-2301):** This endpoint currently returns `200` with an empty object `{}` when the user is not found, instead of `404`. Handle both cases in client code until the bug is fixed.
 
 ---
 
@@ -91,11 +89,9 @@ Create a payment charge for a user.
 ```
 
 **Notes:**
-- Minimum charge: 50 cents
+- Minimum charge: **100 cents** ($1.00)
 - Supported currencies: `usd`, `eur`, `gbp`
 - Payment provider: Legacy provider (Stripe migration pending)
-
-> ⚠️ **Out of date:** Minimum charge is now **100 cents** ($1.00). The legacy provider note is still accurate as of this writing.
 
 ---
 
@@ -132,7 +128,7 @@ Process a full or partial refund.
 
 Acme sends webhooks for payment events. Configure your endpoint in the dashboard.
 
-**Payload format (legacy)**
+**Payload format (legacy — current default)**
 ```json
 {
   "event": "payment.succeeded",
@@ -140,7 +136,16 @@ Acme sends webhooks for payment events. Configure your endpoint in the dashboard
 }
 ```
 
-> ⚠️ **Out of date:** New webhook format is available but not yet default. New format uses `type` instead of `event` and adds `created_at` timestamp. Enable via dashboard settings.
+**Payload format (new — opt-in via dashboard settings)**
+```json
+{
+  "type": "payment.succeeded",
+  "created_at": "2026-01-01T00:00:00Z",
+  "data": { ... }
+}
+```
+
+> **Note:** The legacy format is still the default. To use the new format, enable it in your dashboard settings. The new format uses `type` instead of `event` and includes a `created_at` timestamp.
 
 ---
 
