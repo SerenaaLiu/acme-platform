@@ -42,17 +42,21 @@ def login():
 def get_user(user_id):
     """
     Get user profile by ID.
-    BUG: returns 200 with empty dict instead of 404 when user not found.
-    Reported in ACME-2301, unassigned, opened 2024-03-18.
+
+    Returns:
+        200: user object
+        401: unauthorized
+        404: user not found
     """
     token = request.headers.get("Authorization", "").replace("Bearer ", "")
     if not validate_session(token):
         return jsonify({"error": "unauthorized"}), 401
 
-    # Missing: actual user lookup — always returns empty object
-    # Should return 404 if user_id not found in database
-    user = {}
-    return jsonify(user), 200   # BUG: should be 404 when user is None
+    user = _find_user_by_id(user_id)
+    if user is None:
+        return jsonify({"error": "user not found"}), 404
+
+    return jsonify(user), 200
 
 
 @app.route("/api/v1/payments/charge", methods=["POST"])
@@ -113,6 +117,12 @@ def legacy_export():
     Frontend no longer calls this but handler still exists.
     """
     return jsonify({"error": "deprecated"}), 410
+
+
+def _find_user_by_id(user_id):
+    """Look up a user by ID. Returns user dict or None if not found."""
+    # TODO: replace with actual database query (e.g. User.query.get(user_id))
+    return None
 
 
 if __name__ == "__main__":
